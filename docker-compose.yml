@@ -27,5 +27,20 @@ services:
     depends_on:
       - postgres
 
+  metabase:
+    image: metabase/metabase:latest
+    container_name: dw_filmes_metabase
+    ports:
+      - "3000:3000"
+    environment:
+      # Guarda as configuracoes do Metabase (conexoes, perguntas, dashboards)
+      # num arquivo dentro do volume, para nao perder tudo ao recriar o container.
+      MB_DB_FILE: /metabase-data/metabase.db
+    volumes:
+      - metabase_data:/metabase-data
+    depends_on:
+      postgres:
+        condition: service_healthy
 volumes:
   dw_filmes_pgdata:
+  metabase_data:
