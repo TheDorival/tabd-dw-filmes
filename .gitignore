@@ -2,7 +2,6 @@
 # Baixe-os conforme o README.
 data/imdb.*.csv
 data/tmdb_ratings_export.csv
-data/tmdb_5000_credits.csv
 
 # Ambiente Python
 .venv/
