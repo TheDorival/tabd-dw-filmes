@@ -194,6 +194,14 @@ cd "$PDI_HOME" && ./kitchen.sh -file="$OLDPWD/etl/jb_carga_dw_filmes.kjb" -level
 docker exec -i dw_filmes_pg psql -U dw_filmes -d dw_filmes < sql/02_consultas_verificacao.sql
 ```
 
+### Neo4j (grafo)
+
+O serviço Neo4j fica disponível em `http://localhost:7474` e `neo4j://localhost:7687`.
+Na primeira inicialização, conecte com o usuário `neo4j` e a senha `dw_filmes_grafo`.
+A senha inicial é armazenada no volume `new4j_data`; alterar `NEO4J_AUTH` ou recriar o
+container não troca a senha de um banco já inicializado. Para preservar os dados, redefina
+a senha pelo procedimento oficial do Neo4j em vez de remover o volume.
+
 ## Resultado esperado
 
 | Tabela | Linhas |

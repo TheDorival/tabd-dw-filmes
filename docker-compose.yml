@@ -10,6 +10,7 @@ services:
       - "55432:5432"
     volumes:
       - dw_filmes_pgdata:/var/lib/postgresql/data
+      - ./grafo:/grafo
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U dw_filmes -d dw_filmes"]
       interval: 5s
@@ -41,6 +42,22 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+
+  neo4j:
+    image: neo4j:latest
+    container_name: dw_filmes_neo4j
+    environment:
+      NEO4J_AUTH: neo4j/dw_filmes_grafo
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    volumes:
+      - new4j_data:/data
+      - ./grafo/import:/import
+      - ./grafo:/grafo:ro
+    restart: always
+
 volumes:
   dw_filmes_pgdata:
   metabase_data:
+  new4j_data:
