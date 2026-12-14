@@ -1,0 +1,26 @@
+genero,faixa_etaria,ingressos,taxa_recompra_pct,pct_ingressos_do_genero
+Action,18-24,54,48.1,17.4
+Action,25-34,68,42.6,21.9
+Action,35-44,78,47.4,25.2
+Action,45-54,62,56.5,20.0
+Action,55-60,48,54.2,15.5
+Comedy,18-24,43,46.5,15.0
+Comedy,25-34,75,41.3,26.1
+Comedy,35-44,67,50.7,23.3
+Comedy,45-54,63,42.9,22.0
+Comedy,55-60,39,41.0,13.6
+Drama,18-24,46,47.8,16.1
+Drama,25-34,69,50.7,24.1
+Drama,35-44,65,55.4,22.7
+Drama,45-54,72,52.8,25.2
+Drama,55-60,34,67.6,11.9
+Horror,18-24,42,52.4,14.0
+Horror,25-34,59,52.5,19.7
+Horror,35-44,78,50.0,26.1
+Horror,45-54,73,50.7,24.4
+Horror,55-60,47,55.3,15.7
+Science Fiction,18-24,60,56.7,23.3
+Science Fiction,25-34,53,37.7,20.5
+Science Fiction,35-44,61,44.3,23.6
+Science Fiction,45-54,56,46.4,21.7
+Science Fiction,55-60,28,35.7,10.9

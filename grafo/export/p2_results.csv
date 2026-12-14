@@ -1,0 +1,11 @@
+diretor,atores_principais,filmes,roi_mediano_min_pct,roi_mediano_max_pct,amplitude_roi_pct,nota_min,nota_max,amplitude_nota
+Steven Spielberg,20,27,-9.3,7451.5,7460.8,57.0,90.0,33.0
+Clint Eastwood,13,25,-28.3,822.3,850.6,65.0,81.0,16.0
+Ridley Scott,19,21,-84.7,853.9,938.6,54.0,84.0,30.0
+Woody Allen,9,21,-3.9,579.2,583.1,66.0,78.0,12.0
+Martin Scorsese,8,17,-79.7,278.9,358.6,70.0,79.8,9.8
+Steven Soderbergh,9,17,-68.1,2288.9,2357.0,55.0,72.5,17.5
+Tim Burton,10,17,44.8,662.6,617.8,57.0,79.0,22.0
+Robert Zemeckis,12,16,46.4,765.7,719.3,63.0,79.3,16.3
+Brian De Palma,14,15,-66.6,1777.8,1844.4,56.0,81.0,25.0
+Oliver Stone,14,15,-68.9,1200.6,1269.5,56.0,80.0,24.0

@@ -1,0 +1,11 @@
+genero_principal,janela_mercado,filmes,filmes_equilibrados,taxa_equilibrio_pct,roi_mediano_pct,critica_media,nota_media
+Crime,Fim de Ano,16,10,62.5,281.8,71.3,73.1
+Science Fiction,Fim de Ano,15,7,46.7,226.1,61.9,68.7
+Animation,Verao,38,16,42.1,199.8,65.2,67.8
+Crime,Verao,44,18,40.9,182.8,69.0,69.0
+Drama,Fim de Ano,158,56,35.4,165.8,70.7,72.0
+Romance,Verao,19,5,26.3,181.8,56.8,66.2
+Thriller,Fim de Ano,19,5,26.3,130.7,58.8,68.4
+Drama,Verao,211,55,26.1,117.9,63.6,68.0
+Science Fiction,Regular,28,7,25.0,107.6,58.2,63.9
+Fantasy,Fim de Ano,16,4,25.0,124.1,53.4,64.9
