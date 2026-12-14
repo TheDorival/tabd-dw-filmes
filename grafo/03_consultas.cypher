@@ -18,7 +18,7 @@
 
 
 // =====================================================================
-// PARTE A - AS 12 PERGUNTAS DO TRABALHO + META SMART
+// PARTE A - AS 12 PERGUNTAS DO TRABALHO (E, A PARTE, A META SMART)
 // =====================================================================
 
 // ---------------------------------------------------------------------
@@ -403,7 +403,7 @@ RETURN p;
 
 
 // ---------------------------------------------------------------------
-// META SMART (analise adicional) - validacao retrospectiva
+// META SMART (analise adicional, fora da comparacao com o painel) - validacao retrospectiva
 // Regras montadas so com 1960-2010 e avaliadas em 2011-2015.
 // Gabarito: resultados/meta_smart.csv
 // Exporte o resultado como export/meta_smart_results.csv.
@@ -599,14 +599,14 @@ ORDER BY colegas DESC;
 
 
 // ---------------------------------------------------------------------
-// B6 (no lugar da Meta SMART). Para as 8 combinacoes da regra final,
+// META SMART - EXTRA (fora da comparacao). Para as 8 combinacoes da regra final,
 //     quais diretores tem historico (ate 2010) nelas?
 // Esperado: Steven Spielberg 9 filmes, ISI 78.9 | Peter Jackson 4, 86.3 |
 //           Robert Zemeckis 4, 83.2 | Andrew Adamson 4, 74.7 | John Glen 4, 70.0
 // A primeira parte repete o calculo da regra final da Meta SMART.
 // ---------------------------------------------------------------------
 
-// B6 [RESULT SET]
+// META SMART - EXTRA [RESULT SET]
 MATCH (f:Filme)-[:TEM_GENERO {principal: true}]->(g:Genero),
       (f)-[:LANCADO_NA]->(j:Janela)
 WHERE f.ano <= 2010
@@ -631,7 +631,7 @@ RETURN d.nome AS diretor, filmes, round(isi, 1) AS isi_medio, combinacoes
 ORDER BY filmes DESC, isi_medio DESC
 LIMIT 10;
 
-// B6 [GRAFO] os 3 primeiros diretores e seus filmes de aventura nas
+// META SMART - EXTRA [GRAFO] os 3 primeiros diretores e seus filmes de aventura nas
 // janelas da regra final (Adventure entra em Fim de Ano, Premiacoes e Verao)
 // RETURN p devolve os CAMINHOS (nos + arestas), entao o desenho nao
 // depende da opcao "Connect result nodes" do Browser.
@@ -644,14 +644,14 @@ RETURN p;
 
 
 // ---------------------------------------------------------------------
-// B7 (no lugar de P12). Quais generos tem o mesmo publico principal
+// B6 (no lugar de P12). Quais generos tem o mesmo publico principal
 //     (a faixa etaria que mais compra ingressos)?
 // Esperado (calculado sobre grafo/import/rel_comprou.csv):
 //   35-44 -> Action, Horror, Science Fiction | 25-34 -> Comedy | 45-54 -> Drama
-// Exporte o resultado como export/b07_results.csv.
+// Exporte o resultado como export/b06_results.csv.
 // ---------------------------------------------------------------------
 
-// B7 [RESULT SET]
+// B6 [RESULT SET]
 MATCH (fx:FaixaEtaria)-[c:COMPROU]->(g:Genero)
 WITH g, fx, c ORDER BY c.ingressos DESC
 WITH g, collect(fx.nome)[0] AS publico_principal

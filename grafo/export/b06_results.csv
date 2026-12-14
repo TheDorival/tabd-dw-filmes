@@ -1,11 +1,4 @@
-diretor,filmes,isi_medio,combinacoes
-Steven Spielberg,9,78.9,"[Science Fiction / Fim de Ano, Adventure / Fim de Ano, Adventure / Verao]"
-Peter Jackson,4,86.3,[Adventure / Fim de Ano]
-Robert Zemeckis,4,83.2,"[Adventure / Verao, Adventure / Fim de Ano]"
-Andrew Adamson,4,74.7,"[Adventure / Fim de Ano, Adventure / Verao]"
-John Glen,4,70.0,[Adventure / Verao]
-Richard Donner,3,76.6,"[Adventure / Verao, Adventure / Fim de Ano]"
-Guy Hamilton,3,75.2,"[Adventure / Fim de Ano, Adventure / Verao]"
-George Lucas,3,75.0,"[Adventure / Verao, Science Fiction / Verao]"
-Gore Verbinski,3,72.7,[Adventure / Verao]
-Tim Burton,3,72.1,"[Adventure / Fim de Ano, Adventure / Verao]"
+faixa_etaria_principal,generos,qtd_generos
+35-44,"[Action, Horror, Science Fiction]",3
+25-34,[Comedy],1
+45-54,[Drama],1
