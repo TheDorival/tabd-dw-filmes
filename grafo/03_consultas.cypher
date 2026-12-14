@@ -641,3 +641,20 @@ WHERE d.nome IN ['Steven Spielberg', 'Peter Jackson', 'Robert Zemeckis']
   AND j.nome <> 'Regular'
   AND EXISTS { (f)-[:TEM_GENERO {principal: true}]->(:Genero {nome: 'Adventure'}) }
 RETURN p;
+
+
+// ---------------------------------------------------------------------
+// B7 (no lugar de P12). Quais generos tem o mesmo publico principal
+//     (a faixa etaria que mais compra ingressos)?
+// Esperado (calculado sobre grafo/import/rel_comprou.csv):
+//   35-44 -> Action, Horror, Science Fiction | 25-34 -> Comedy | 45-54 -> Drama
+// Exporte o resultado como export/b07_results.csv.
+// ---------------------------------------------------------------------
+
+// B7 [RESULT SET]
+MATCH (fx:FaixaEtaria)-[c:COMPROU]->(g:Genero)
+WITH g, fx, c ORDER BY c.ingressos DESC
+WITH g, collect(fx.nome)[0] AS publico_principal
+RETURN publico_principal AS faixa_etaria_principal,
+       collect(g.nome) AS generos, count(g) AS qtd_generos
+ORDER BY qtd_generos DESC, faixa_etaria_principal;
