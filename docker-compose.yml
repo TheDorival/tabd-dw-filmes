@@ -21,7 +21,7 @@ services:
     image: dpage/pgadmin4:latest
     container_name: dw_filmes_pgadmin
     environment:
-      PGADMIN_DEFAULT_EMAIL: admin@dwfilmes.local
+      PGADMIN_DEFAULT_EMAIL: admin@dwfilmes.com
       PGADMIN_DEFAULT_PASSWORD: dw_filmes
     ports:
       - "5050:80"

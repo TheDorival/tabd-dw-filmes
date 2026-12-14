@@ -194,6 +194,9 @@ cd "$PDI_HOME" && ./kitchen.sh -file="$OLDPWD/etl/jb_carga_dw_filmes.kjb" -level
 docker exec -i dw_filmes_pg psql -U dw_filmes -d dw_filmes < sql/02_consultas_verificacao.sql
 ```
 
+O pgAdmin fica disponível em `http://localhost:5050`. Use `admin@dwfilmes.com` como login
+e a senha `dw_filmes`; o endereço é apenas o identificador de login e não precisa receber e-mails.
+
 ### Neo4j (grafo)
 
 O serviço Neo4j fica disponível em `http://localhost:7474` e `neo4j://localhost:7687`.
