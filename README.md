@@ -1,6 +1,6 @@
 # DW_FILMES — ETL
 
-Carga do Data Warehouse de desempenho de filmes descrito em `docs/Documentacao_DW_Filmes_v4.docx`
+Carga do Data Warehouse de desempenho de filmes descrito em `docs/Documentacao_DW_Filmes_v6.docx`
 (também em PDF na mesma pasta).
 
 Trabalho da disciplina Tópicos Avançados em Banco de Dados (IFAL, Campus Maceió), prof. Luiz
@@ -22,7 +22,8 @@ Marcelo Alves Feitoza.
 
 ```
 tabd-dw-filmes/
-├── docker-compose.yml               # PostgreSQL 16 em Docker (opção Linux/macOS)
+├── docker-compose.yml               # PostgreSQL 16, pgAdmin, Metabase e Neo4j em Docker
+├── dw_filmes.dump                   # cópia do banco carregado (pg_restore)
 ├── data/                            # fontes (os arquivos do IMDb somam cerca de 7,5 GB)
 │   ├── tmdb-movies.csv
 │   ├── tmdb_5000_movies.csv
@@ -37,6 +38,7 @@ tabd-dw-filmes/
 │   └── 04_views_perguntas.sql       # views das 12 perguntas e da Meta SMART
 ├── graficos/
 │   ├── gerar_graficos.py            # lê as views e gera um PNG por pergunta
+│   ├── p02_roi_nota.py              # P2 com amplitude do ROI e da nota (Figura 15)
 │   ├── figura_modelo.py             # diagrama do modelo dimensional (lê o catálogo do banco)
 │   ├── figura_fluxos_etl.py         # fluxos das transformações e do job (lê os .ktr/.kjb)
 │   ├── figura_transformacoes_sql.py # origem, operação e destino dos steps SQL
@@ -56,6 +58,14 @@ tabd-dw-filmes/
 │   ├── analise_exploratoria.py      # análise exploratória sobre a vw_filme
 │   ├── resumo_eda.md                # resultados numéricos da análise
 │   └── figuras/                     # eda_01 ... eda_06
+├── metabase-backup/                 # banco interno do Metabase e PNG de cada card
+├── grafo/
+│   ├── 01_exportar_csv.sql          # exporta nós e arestas do DW para grafo/import
+│   ├── 02_carga_neo4j.cypher        # restrições e LOAD CSV no Neo4j
+│   ├── 03_consultas.cypher          # P1–P12, Meta SMART e perguntas substitutas B1–B7
+│   ├── modelo_arrow_app.svg         # modelo do grafo desenhado no Arrows.app
+│   ├── import/                      # CSVs lidos pelo LOAD CSV
+│   └── export/                      # resultados e grafos exportados do Neo4j Browser
 ├── dashboard/
 │   ├── app.py                       # painel Streamlit: Meta SMART e as 12 perguntas
 │   └── requirements.txt
@@ -67,8 +77,9 @@ tabd-dw-filmes/
 │   ├── execucao_02_reexecucao.log
 │   └── execucao_03_reexecucao.log
 └── docs/
-    ├── Documentacao_DW_Filmes_v4.docx / .pdf  # documentação final
-    └── versoes_anteriores/          # v3, versão completa antiga, roteiro do vídeo
+    ├── Documentacao_DW_Filmes_v6.docx / .pdf  # documentação final
+    ├── apresentacao/                # slides da parte de grafos (HTML interativo e PDF)
+    └── versoes_anteriores/          # v3 a v5, versão completa antiga, roteiro do vídeo
 ```
 
 Os arquivos do IMDb e o `tmdb_ratings_export.csv` (notas de usuários do Letterboxd, que não se
@@ -205,6 +216,31 @@ A senha inicial é armazenada no volume `new4j_data`; alterar `NEO4J_AUTH` ou re
 container não troca a senha de um banco já inicializado. Para preservar os dados, redefina
 a senha pelo procedimento oficial do Neo4j em vez de remover o volume.
 
+Carga do grafo a partir do DW (Apêndice E da documentação):
+
+```bash
+docker exec dw_filmes_pg sh -c "psql -U dw_filmes -d dw_filmes -f /grafo/01_exportar_csv.sql"
+docker exec dw_filmes_neo4j sh -c "cypher-shell -u neo4j -p dw_filmes_grafo -f /grafo/02_carga_neo4j.cypher"
+```
+
+As consultas das perguntas estão em `grafo/03_consultas.cypher`; rode uma por vez no Neo4j
+Browser. Cada resultado deve coincidir com o CSV da view correspondente em `resultados/`.
+
+### Metabase (painel)
+
+O Metabase fica disponível em `http://localhost:3000` e lê as views diretamente do banco
+(host `postgres`, porta `5432`, banco, usuário e senha `dw_filmes`, schema `sch_dw_filmes`).
+Para levar o painel para outra máquina, restaure o `dw_filmes.dump` e copie a pasta
+`metabase-backup` para o volume do Metabase com o serviço parado.
+
+### Apresentação
+
+`docs/apresentacao/DW_Filmes_Painel_x_Grafo.html` é a apresentação da parte de grafos: abra no
+Chrome ou no Edge (funciona sem internet), use as setas para trocar de slide e as teclas
+1, 2 e 3 para alternar entre a resposta no Neo4j e no Metabase. Os grafos podem ser
+arrastados e ampliados. O PDF ao lado tem cada aba em uma página; a versão `_estatica`
+mantém o visual preto e amarelo das apresentações anteriores.
+
 ## Resultado esperado
 
 | Tabela | Linhas |
@@ -227,7 +263,7 @@ As consultas de duplicados de `02_consultas_verificacao.sql` devem retornar 0 li
 `03_validacao_meta_smart.sql` deve retornar três linhas (lançamentos de 2011 a 2015, com
 recomendações geradas só com 1960–2010):
 
-| Grupo | Filmes | Prejuízo | Nota do público | Cumpre a meta |
+| Grupo | Filmes | Prejuízo | Nota do público | Dentro dos limites |
 |---|---|---|---|---|
 | Linha de base | 865 | 27,4% | 63,72 | — |
 | Regra inicial (só taxa de prejuízo) | 198 | 20,7% | 61,70 (−2,02) | não |
@@ -237,7 +273,7 @@ A meta exige prejuízo de no máximo 21,9% (20% abaixo da linha de base) sem que
 mais de 2 pontos. A regra inicial reduz o prejuízo, mas a nota cai 2,02 pontos e viola a
 restrição. A regra final acrescenta um critério de qualidade: a nota média histórica do
 público na combinação precisa ser pelo menos igual à média histórica geral. Com ele, a regra
-cumpre as duas metas.
+fica dentro dos dois limites.
 
 ## Tratamento histórico (SCD)
 
