@@ -613,6 +613,7 @@ WITH d, a1, a2, f ORDER BY f.sk
 WITH d, a1, a2, collect(f) AS filmes
 WHERE size(filmes) >= 3
 UNWIND [a1, a2] AS a
+WITH d, filmes, a ORDER BY a.nome
 WITH d, filmes, collect(DISTINCT a.nome) AS elenco
 UNWIND filmes AS f
 WITH d, filmes, elenco, avg(f.isi) AS isi, stDev(f.isi) AS desvio
@@ -681,6 +682,7 @@ MATCH (x:Filme)
 WITH percentileCont(x.roi, 0.5) AS roi_mediano_geral
 MATCH (ref:Filme {titulo: 'The Hateful Eight'})<-[:DIRIGIU|ATUOU_EM]-(pessoa)-[:DIRIGIU|ATUOU_EM]->(f:Filme)
 WHERE f <> ref AND f.roi > roi_mediano_geral AND f.critica >= 70 AND f.nota >= 70
+WITH f, pessoa ORDER BY pessoa.nome
 WITH f, collect(DISTINCT pessoa.nome) AS ligacoes
 RETURN f.titulo AS filme, f.ano AS ano, round(f.isi, 1) AS isi,
        size(ligacoes) AS pessoas_em_comum, ligacoes

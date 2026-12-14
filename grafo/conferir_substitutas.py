@@ -4,10 +4,11 @@ Uso:
     python grafo/conferir_substitutas.py
 
 Repete, em pandas, a logica das consultas de grafo/03_consultas.cypher sobre os
-mesmos CSVs que o LOAD CSV le (grafo/import) e grava b05, b06 e b08 em
-grafo/export. Os valores servem de gabarito para a execucao no Neo4j.
+mesmos CSVs que o LOAD CSV le (grafo/import) e compara com os resultados que o
+Neo4j exportou em grafo/export.
 """
 
+from decimal import ROUND_HALF_UP, Decimal
 from itertools import combinations
 from pathlib import Path
 
@@ -20,6 +21,20 @@ FILME_REFERENCIA = "The Hateful Eight"
 
 def ler(nome):
     return pd.read_csv(ENTRADA / f"{nome}.csv")
+
+
+def arred(x):
+    """Uma casa decimal, com 5 para cima, como o round() do Cypher."""
+    return float(Decimal(str(round(x, 9))).quantize(Decimal("0.1"), ROUND_HALF_UP))
+
+
+def confere(nome, calculado):
+    """Compara com o export do Neo4j, sem diferenciar a pontuacao das listas."""
+    def plano(df):
+        return df.astype(str).replace({r"[\[\]]": "", r" \| ": ", "}, regex=True).values.tolist()
+
+    neo = pd.read_csv(SAIDA / f"{nome}_results.csv")
+    print(f"{nome}: {'igual ao' if plano(neo) == plano(calculado) else 'DIFERENTE do'} resultado do Neo4j")
 
 
 filmes = ler("nos_filmes").set_index("sk_filme")
@@ -89,7 +104,7 @@ def b8():
     comum = comum.drop_duplicates(["sk_filme", "nome"])
     r = comum.groupby("sk_filme").nome.agg(lambda s: ", ".join(sorted(s))).to_frame("ligacoes")
     r.insert(0, "pessoas_em_comum", r.ligacoes.str.count(", ") + 1)
-    r.insert(0, "isi", filmes.isi.reindex(r.index).round(1))
+    r.insert(0, "isi", filmes.isi.reindex(r.index).map(arred))
     r.insert(0, "ano", filmes.ano.reindex(r.index))
     r.insert(0, "filme", filmes.titulo.reindex(r.index))
     return r.sort_values(["pessoas_em_comum", "isi", "filme"], ascending=[False, False, True]), ref[0]
@@ -107,6 +122,7 @@ if __name__ == "__main__":
     r8, _ = b8()
     print(f"\nB8: {len(r8)} filmes ligados a {FILME_REFERENCIA}")
     print(r8.head(10).to_string(index=False))
-    r5.head(10).to_csv(SAIDA / "b05_results.csv", index=False, lineterminator="\n")
-    r6[publico].head(10).to_csv(SAIDA / "b06_results.csv", index=False, lineterminator="\n")
-    r8.head(10).to_csv(SAIDA / "b08_results.csv", index=False, lineterminator="\n")
+    print()
+    confere("b05", r5.head(10))
+    confere("b06", r6[publico].head(10))
+    confere("b08", r8.head(10))

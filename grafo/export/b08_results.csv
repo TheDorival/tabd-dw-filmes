@@ -1,11 +1,11 @@
 filme,ano,isi,pessoas_em_comum,ligacoes
-Pulp Fiction,1994,93.0,2,"Quentin Tarantino, Samuel L. Jackson"
-Django Unchained,2012,81.7,2,"Quentin Tarantino, Samuel L. Jackson"
-Jackie Brown,1997,75.3,2,"Quentin Tarantino, Samuel L. Jackson"
-Reservoir Dogs,1992,89.7,1,Quentin Tarantino
-The Incredibles,2004,87.5,1,Samuel L. Jackson
-Menace II Society,1993,83.2,1,Samuel L. Jackson
-Escape from New York,1981,82.8,1,Kurt Russell
-Inglourious Basterds,2009,82.8,1,Quentin Tarantino
-Star Wars: Episode III - Revenge of the Sith,2005,82.2,1,Samuel L. Jackson
-Captain America: The Winter Soldier,2014,80.0,1,Samuel L. Jackson
+Pulp Fiction,1994,93.0,2,"[Quentin Tarantino, Samuel L. Jackson]"
+Django Unchained,2012,81.7,2,"[Quentin Tarantino, Samuel L. Jackson]"
+Jackie Brown,1997,75.3,2,"[Quentin Tarantino, Samuel L. Jackson]"
+Reservoir Dogs,1992,89.7,1,[Quentin Tarantino]
+The Incredibles,2004,87.5,1,[Samuel L. Jackson]
+Menace II Society,1993,83.2,1,[Samuel L. Jackson]
+Escape from New York,1981,82.9,1,[Kurt Russell]
+Inglourious Basterds,2009,82.8,1,[Quentin Tarantino]
+Star Wars: Episode III - Revenge of the Sith,2005,82.2,1,[Samuel L. Jackson]
+Captain America: The Winter Soldier,2014,80.0,1,[Samuel L. Jackson]
