@@ -62,7 +62,8 @@ tabd-dw-filmes/
 ├── grafo/
 │   ├── 01_exportar_csv.sql          # exporta nós e arestas do DW para grafo/import
 │   ├── 02_carga_neo4j.cypher        # restrições e LOAD CSV no Neo4j
-│   ├── 03_consultas.cypher          # P1–P12, substitutas B1–B6 e, à parte, a Meta SMART
+│   ├── 03_consultas.cypher          # P1–P12, Meta SMART e perguntas substitutas B1–B10
+│   ├── conferir_substitutas.py      # confere B5, B6, B8 e B9 em pandas, sem o Neo4j
 │   ├── modelo_arrow_app.svg         # modelo do grafo desenhado no Arrows.app
 │   ├── import/                      # CSVs lidos pelo LOAD CSV
 │   └── export/                      # resultados e grafos exportados do Neo4j Browser

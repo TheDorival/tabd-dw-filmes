@@ -18,7 +18,7 @@
 
 
 // =====================================================================
-// PARTE A - AS 12 PERGUNTAS DO TRABALHO (E, A PARTE, A META SMART)
+// PARTE A - AS 12 PERGUNTAS DO TRABALHO + META SMART (OBJETIVO)
 // =====================================================================
 
 // ---------------------------------------------------------------------
@@ -403,7 +403,7 @@ RETURN p;
 
 
 // ---------------------------------------------------------------------
-// META SMART (analise adicional, fora da comparacao com o painel) - validacao retrospectiva
+// META SMART (objetivo do trabalho) - validacao retrospectiva
 // Regras montadas so com 1960-2010 e avaliadas em 2011-2015.
 // Gabarito: resultados/meta_smart.csv
 // Exporte o resultado como export/meta_smart_results.csv.
@@ -471,7 +471,7 @@ ORDER BY ordem;
 // =====================================================================
 
 // ---------------------------------------------------------------------
-// B1 (no lugar de P3/P9). Quais generos mais aparecem juntos nos mesmos
+// B1 (no lugar de P3). Quais generos mais aparecem juntos nos mesmos
 //     filmes, e essas combinacoes tem ISI maior?
 // Esperado: 1o par = Thriller + Action, 572 filmes, ISI 53.0
 //           maior ISI (>= 50 filmes) = Adventure + Animation, 96 filmes, ISI 62.6
@@ -504,7 +504,7 @@ RETURN p;
 
 
 // ---------------------------------------------------------------------
-// B2 (no lugar de P4/P7). Qual o menor caminho de colaboracao entre dois
+// B2 (no lugar de P4). Qual o menor caminho de colaboracao entre dois
 //     atores? ("numero de Kevin Bacon")
 // Esperado: Rodrigo Santoro -> Kevin Bacon = 6 arestas = 3 filmes
 //   (ex.: I Love You Phillip Morris -> Jim Carrey -> Bruce Almighty ->
@@ -520,7 +520,7 @@ RETURN p, length(p) / 2 AS filmes_no_caminho;
 
 
 // ---------------------------------------------------------------------
-// B3 (no lugar de P5/P11). Quais diretores e atores principais mais
+// B3 (no lugar de P5). Quais diretores e atores principais mais
 //     aparecem nos filmes de sucesso equilibrado?
 // Esperado (678 filmes equilibrados): Steven Spielberg 17 (diretor),
 //   Tom Hanks 13 (ator); Clint Eastwood aparece 2 vezes (10 como diretor,
@@ -565,7 +565,74 @@ RETURN p;
 
 
 // ---------------------------------------------------------------------
-// B5 (no lugar de P10). Atores mais conectados (que trabalharam com mais
+// B5 (no lugar de P7). Quais atores ligam os extremos de orcamento: tem
+//     filmes lucrativos entre os 10% mais baratos e os 10% mais caros?
+// Esperado (grafo/conferir_substitutas.py): 137 atores; 2 baratos e 4 caros:
+//   Jennifer Lawrence, Ryan Reynolds, Scarlett Johansson, Sylvester Stallone
+//   e Tom Hardy
+// Orcamento < US$ 1.000 e erro da fonte e fica fora do lado barato.
+// ---------------------------------------------------------------------
+
+// B5 [RESULT SET]
+MATCH (x:Filme)
+WITH percentileCont(x.orcamento, 0.1) AS p10, percentileCont(x.orcamento, 0.9) AS p90
+MATCH (barato:Filme)<-[:ATUOU_EM]-(a:Ator)-[:ATUOU_EM]->(caro:Filme)
+WHERE 1000 <= barato.orcamento <= p10 AND NOT barato.prejuizo
+  AND caro.orcamento >= p90 AND NOT caro.prejuizo
+WITH a, count(DISTINCT barato) AS baratos, count(DISTINCT caro) AS caros
+RETURN a.nome AS ator, baratos AS filmes_baratos, caros AS filmes_caros
+ORDER BY CASE WHEN baratos < caros THEN baratos ELSE caros END DESC,
+         baratos + caros DESC, ator
+LIMIT 10;
+
+// B5 [GRAFO] os cinco primeiros atores e os filmes dos dois extremos
+MATCH (x:Filme)
+WITH percentileCont(x.orcamento, 0.1) AS p10, percentileCont(x.orcamento, 0.9) AS p90
+MATCH p = (a:Ator)-[:ATUOU_EM]->(f:Filme)
+WHERE a.nome IN ['Jennifer Lawrence', 'Ryan Reynolds', 'Scarlett Johansson',
+                 'Sylvester Stallone', 'Tom Hardy']
+  AND NOT f.prejuizo AND (1000 <= f.orcamento <= p10 OR f.orcamento >= p90)
+RETURN p;
+
+
+// ---------------------------------------------------------------------
+// B6 (no lugar de P9). Quais equipes (um diretor e dois ou mais atores) se
+//     repetem em tres filmes ou mais, e quais mantem o ISI mais constante?
+// Esperado (grafo/conferir_substitutas.py): 35 equipes; a mais constante e a
+//   de O Senhor dos Aneis (Peter Jackson, Elijah Wood, Ian McKellen e
+//   Orlando Bloom), 3 filmes, ISI 91.7, desvio 1.1
+// O padrao e um triangulo: dois atores e um diretor ligados ao mesmo filme.
+// a1.sk < a2.sk conta cada par de atores uma vez so; d.sk 0 = desconhecido.
+// ---------------------------------------------------------------------
+
+// B6 [RESULT SET]
+MATCH (d:Diretor)-[:DIRIGIU]->(f:Filme)<-[:ATUOU_EM]-(a1:Ator)
+MATCH (f)<-[:ATUOU_EM]-(a2:Ator)
+WHERE a1.sk < a2.sk AND d.sk <> 0
+WITH d, a1, a2, f ORDER BY f.sk
+WITH d, a1, a2, collect(f) AS filmes
+WHERE size(filmes) >= 3
+UNWIND [a1, a2] AS a
+WITH d, filmes, collect(DISTINCT a.nome) AS elenco
+UNWIND filmes AS f
+WITH d, filmes, elenco, avg(f.isi) AS isi, stDev(f.isi) AS desvio
+RETURN d.nome AS diretor, elenco, size(filmes) AS filmes,
+       round(isi, 1) AS isi_medio, round(desvio, 1) AS desvio_isi,
+       [f IN filmes | f.titulo] AS titulos
+ORDER BY desvio
+LIMIT 10;
+
+// B6 [GRAFO] as duas equipes mais constantes, ambas de Peter Jackson
+MATCH p = (d:Diretor {nome: 'Peter Jackson'})-[:DIRIGIU]->(f:Filme)<-[:ATUOU_EM]-(a:Ator)
+WHERE (f.titulo STARTS WITH 'The Lord of the Rings'
+       AND a.nome IN ['Elijah Wood', 'Ian McKellen', 'Orlando Bloom'])
+   OR (f.titulo STARTS WITH 'The Hobbit'
+       AND a.nome IN ['Ian McKellen', 'Ken Stott', 'Martin Freeman', 'Richard Armitage'])
+RETURN p;
+
+
+// ---------------------------------------------------------------------
+// B7 (no lugar de P10). Atores mais conectados (que trabalharam com mais
 //     colegas diferentes) tem ISI medio maior? (atores com >= 5 filmes)
 // Esperado: <25 colegas: 352 atores, ISI 55.3 | 25-49: 381, 55.1 |
 //           50-99: 187, 56.4 | 100+: 24, 57.1
@@ -574,7 +641,7 @@ RETURN p;
 // porque as relacoes estao modeladas.
 // ---------------------------------------------------------------------
 
-// B5 [RESULT SET] por faixa de conexoes
+// B7 [RESULT SET] por faixa de conexoes
 MATCH (a:Ator)-[:ATUOU_EM]->(:Filme)<-[:ATUOU_EM]-(colega:Ator)
 WITH a, count(DISTINCT colega) AS colegas
 MATCH (a)-[:ATUOU_EM]->(f:Filme)
@@ -588,7 +655,7 @@ WITH a, isi,
 RETURN faixa, count(a) AS atores, round(avg(isi), 1) AS isi_medio
 ORDER BY faixa;
 
-// B5 [RESULT SET] os 10 atores mais conectados
+// B7 [RESULT SET] os 10 atores mais conectados
 MATCH (a:Ator)-[:ATUOU_EM]->(:Filme)<-[:ATUOU_EM]-(colega:Ator)
 WITH a, count(DISTINCT colega) AS colegas
 ORDER BY colegas DESC
@@ -599,14 +666,68 @@ ORDER BY colegas DESC;
 
 
 // ---------------------------------------------------------------------
-// META SMART - EXTRA (fora da comparacao). Para as 8 combinacoes da regra final,
+// B8 (no lugar de P11). A partir de um filme de sucesso equilibrado, quais
+//     outros filmes equilibrados tem mais pessoas em comum com ele?
+// Referencia: The Hateful Eight, um dos 10 filmes de crime no fim de ano que
+//   dao a P11 a sua maior taxa.
+// Esperado (grafo/conferir_substitutas.py): 16 filmes; com 2 pessoas em comum
+//   (Quentin Tarantino e Samuel L. Jackson): Pulp Fiction, Django Unchained e
+//   Jackie Brown
+// Conta nomes distintos: quem dirige e atua no mesmo filme vale uma pessoa.
+// ---------------------------------------------------------------------
+
+// B8 [RESULT SET]
+MATCH (x:Filme)
+WITH percentileCont(x.roi, 0.5) AS roi_mediano_geral
+MATCH (ref:Filme {titulo: 'The Hateful Eight'})<-[:DIRIGIU|ATUOU_EM]-(pessoa)-[:DIRIGIU|ATUOU_EM]->(f:Filme)
+WHERE f <> ref AND f.roi > roi_mediano_geral AND f.critica >= 70 AND f.nota >= 70
+WITH f, collect(DISTINCT pessoa.nome) AS ligacoes
+RETURN f.titulo AS filme, f.ano AS ano, round(f.isi, 1) AS isi,
+       size(ligacoes) AS pessoas_em_comum, ligacoes
+ORDER BY pessoas_em_comum DESC, isi DESC, filme
+LIMIT 10;
+
+// B8 [GRAFO] o filme de referencia, as pessoas e os 16 filmes ligados
+MATCH (x:Filme)
+WITH percentileCont(x.roi, 0.5) AS roi_mediano_geral
+MATCH p = (ref:Filme {titulo: 'The Hateful Eight'})<-[:DIRIGIU|ATUOU_EM]-(pessoa)-[:DIRIGIU|ATUOU_EM]->(f:Filme)
+WHERE f <> ref AND f.roi > roi_mediano_geral AND f.critica >= 70 AND f.nota >= 70
+RETURN p;
+
+
+// ---------------------------------------------------------------------
+// B9 (no lugar de P12). Quais generos tem o mesmo publico principal
+//     (a faixa etaria que mais compra ingressos)?
+// Esperado (calculado sobre grafo/import/rel_comprou.csv):
+//   35-44 -> Action, Horror, Science Fiction | 25-34 -> Comedy | 45-54 -> Drama
+// Exporte o resultado como export/b09_results.csv.
+// ---------------------------------------------------------------------
+
+// B9 [RESULT SET]
+MATCH (fx:FaixaEtaria)-[c:COMPROU]->(g:Genero)
+WITH g, fx, c ORDER BY c.ingressos DESC
+WITH g, collect(fx.nome)[0] AS publico_principal
+RETURN publico_principal AS faixa_etaria_principal,
+       collect(g.nome) AS generos, count(g) AS qtd_generos
+ORDER BY qtd_generos DESC, faixa_etaria_principal;
+
+// B9 [GRAFO] cada genero ligado so a faixa etaria que mais compra
+MATCH (:FaixaEtaria)-[c:COMPROU]->(g:Genero)
+WITH g, max(c.ingressos) AS maior
+MATCH p = (:FaixaEtaria)-[c:COMPROU]->(g)
+WHERE c.ingressos = maior
+RETURN p;
+
+
+// ---------------------------------------------------------------------
+// B10 (no lugar da Meta SMART). Para as 8 combinacoes da regra final,
 //     quais diretores tem historico (ate 2010) nelas?
 // Esperado: Steven Spielberg 9 filmes, ISI 78.9 | Peter Jackson 4, 86.3 |
 //           Robert Zemeckis 4, 83.2 | Andrew Adamson 4, 74.7 | John Glen 4, 70.0
 // A primeira parte repete o calculo da regra final da Meta SMART.
 // ---------------------------------------------------------------------
 
-// META SMART - EXTRA [RESULT SET]
+// B10 [RESULT SET]
 MATCH (f:Filme)-[:TEM_GENERO {principal: true}]->(g:Genero),
       (f)-[:LANCADO_NA]->(j:Janela)
 WHERE f.ano <= 2010
@@ -631,7 +752,7 @@ RETURN d.nome AS diretor, filmes, round(isi, 1) AS isi_medio, combinacoes
 ORDER BY filmes DESC, isi_medio DESC
 LIMIT 10;
 
-// META SMART - EXTRA [GRAFO] os 3 primeiros diretores e seus filmes de aventura nas
+// B10 [GRAFO] os 3 primeiros diretores e seus filmes de aventura nas
 // janelas da regra final (Adventure entra em Fim de Ano, Premiacoes e Verao)
 // RETURN p devolve os CAMINHOS (nos + arestas), entao o desenho nao
 // depende da opcao "Connect result nodes" do Browser.
@@ -641,20 +762,3 @@ WHERE d.nome IN ['Steven Spielberg', 'Peter Jackson', 'Robert Zemeckis']
   AND j.nome <> 'Regular'
   AND EXISTS { (f)-[:TEM_GENERO {principal: true}]->(:Genero {nome: 'Adventure'}) }
 RETURN p;
-
-
-// ---------------------------------------------------------------------
-// B6 (no lugar de P12). Quais generos tem o mesmo publico principal
-//     (a faixa etaria que mais compra ingressos)?
-// Esperado (calculado sobre grafo/import/rel_comprou.csv):
-//   35-44 -> Action, Horror, Science Fiction | 25-34 -> Comedy | 45-54 -> Drama
-// Exporte o resultado como export/b06_results.csv.
-// ---------------------------------------------------------------------
-
-// B6 [RESULT SET]
-MATCH (fx:FaixaEtaria)-[c:COMPROU]->(g:Genero)
-WITH g, fx, c ORDER BY c.ingressos DESC
-WITH g, collect(fx.nome)[0] AS publico_principal
-RETURN publico_principal AS faixa_etaria_principal,
-       collect(g.nome) AS generos, count(g) AS qtd_generos
-ORDER BY qtd_generos DESC, faixa_etaria_principal;
