@@ -204,7 +204,7 @@ HAVING COUNT(*) >= 10
 -- ---------------------------------------------------------------------
 CREATE OR REPLACE VIEW sch_dw_filmes.vw_p07_faixa_orcamento AS
 WITH faixas AS (
-    SELECT orcamento, roi, prejuizo, NTILE(10) OVER (ORDER BY orcamento) AS faixa
+    SELECT orcamento, roi, prejuizo, NTILE(10) OVER (ORDER BY orcamento, sk_filme) AS faixa
       FROM sch_dw_filmes.vw_filme
 ),
 resumo AS (
