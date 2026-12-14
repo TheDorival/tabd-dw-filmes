@@ -22,7 +22,7 @@ Gerado por `eda/analise_exploratoria.py` a partir de `data/tmdb-movies.csv` e do
 | TMDB Movies (orçamento e receita) | 3.807 | 97,9 |
 | TMDB 5000 (orçamento e receita recuperados) | 81 | 2,1 |
 | IMDb (nota do público) | 3.886 | 99,9 |
-| Rotten Tomatoes (nota da crítica) | 3.570 | 91,8 |
+| Rotten Tomatoes (aprovação da crítica) | 3.570 | 91,8 |
 
 ## 3. Estatísticas descritivas
 
@@ -32,7 +32,7 @@ Gerado por `eda/analise_exploratoria.py` a partir de `data/tmdb-movies.csv` e do
 | Receita (US$ mi de 2010) | 137,3 | 215,2 | 19,0 | 62,4 | 164,5 | 2.827,1 | 3.888 |
 | ROI (%) | 55.179,5 | 2.291.436,5 | -11,0 | 113,5 | 322,0 | 101.863.153,4 | 3.888 |
 | Nota do público - IMDb (0–100) | 64,9 | 9,6 | 59,0 | 66,0 | 72,0 | 93,0 | 3.888 |
-| Nota da crítica - RT (0–100) | 55,0 | 27,4 | 31,0 | 57,0 | 80,0 | 100,0 | 3.570 |
+| Aprovação da crítica - RT (%) | 55,0 | 27,4 | 31,0 | 57,0 | 80,0 | 100,0 | 3.570 |
 | ISI (0–100) | 55,9 | 18,2 | 42,0 | 55,4 | 70,3 | 96,3 | 3.888 |
 
 - Taxa de prejuízo (ROI < 0): 27,4%
@@ -76,14 +76,14 @@ Gerado por `eda/analise_exploratoria.py` a partir de `data/tmdb-movies.csv` e do
 
 ## 6. Correlação de Spearman
 
-|  | Orçamento | Receita | ROI | Nota público (IMDb) | Nota público (TMDB) | Nota crítica (RT) | Votos público | Votos crítica | Duração |
+|  | Orçamento | Receita | ROI | Nota público (IMDb) | Nota público (TMDB) | Aprovação crítica (RT) | Votos público | Votos crítica | Duração |
 |---|---|---|---|---|---|---|---|---|---|
 | Orçamento | 1,00 | 0,65 | -0,05 | 0,01 | -0,01 | -0,12 | 0,42 | 0,29 | 0,34 |
 | Receita | 0,65 | 1,00 | 0,67 | 0,25 | 0,24 | 0,18 | 0,68 | 0,31 | 0,28 |
 | ROI | -0,05 | 0,67 | 1,00 | 0,32 | 0,33 | 0,33 | 0,49 | 0,14 | 0,05 |
 | Nota público (IMDb) | 0,01 | 0,25 | 0,32 | 1,00 | 0,91 | 0,81 | 0,52 | 0,19 | 0,41 |
 | Nota público (TMDB) | -0,01 | 0,24 | 0,33 | 0,91 | 1,00 | 0,72 | 0,50 | 0,19 | 0,36 |
-| Nota crítica (RT) | -0,12 | 0,18 | 0,33 | 0,81 | 0,72 | 1,00 | 0,38 | 0,18 | 0,26 |
+| Aprovação crítica (RT) | -0,12 | 0,18 | 0,33 | 0,81 | 0,72 | 1,00 | 0,38 | 0,18 | 0,26 |
 | Votos público | 0,42 | 0,68 | 0,49 | 0,52 | 0,50 | 0,38 | 1,00 | 0,56 | 0,28 |
 | Votos crítica | 0,29 | 0,31 | 0,14 | 0,19 | 0,19 | 0,18 | 0,56 | 1,00 | 0,19 |
 | Duração | 0,34 | 0,28 | 0,05 | 0,41 | 0,36 | 0,26 | 0,28 | 0,19 | 1,00 |
@@ -96,7 +96,7 @@ Gerado por `eda/analise_exploratoria.py` a partir de `data/tmdb-movies.csv` e do
 
 ## 8. Crítica × público
 
-- Correlação de Spearman entre a nota da crítica e a do público: 0,81
+- Correlação de Spearman entre a aprovação da crítica e a nota do público: 0,81
 - Diferença média (crítica − público): -10,0 pontos
 
 ## 9. Tamanho das amostras por categoria

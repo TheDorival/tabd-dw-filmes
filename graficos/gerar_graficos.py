@@ -252,7 +252,7 @@ def p03(d, tema, saida):
     ordem_gen = df.groupby("genero").filmes.sum().sort_values(ascending=False).index
     piv = lambda col: df.pivot(index="genero", columns="janela", values=col).reindex(  # noqa: E731
         index=ordem_gen, columns=ORDEM_JANELAS)
-    g = Grafico(tema, "P3 · Receita, nota do público e nota da crítica por gênero e janela",
+    g = Grafico(tema, "P3 · Receita, nota do público e aprovação da crítica por gênero e janela",
                 "Gênero principal × janela (mínimo de 10 filmes). Moldura = melhor janela do gênero. "
                 "Receita mediana em US$ milhões de 2010; público: IMDb; crítica: Rotten Tomatoes",
                 "vw_p03_genero_janela", largura=15, altura=7.2, colunas=3)
@@ -260,7 +260,7 @@ def p03(d, tema, saida):
     cmap = LinearSegmentedColormap.from_list("seq", t["rampa"])
     paineis = [("receita_mediana_mi", "pos_receita", "Receita mediana (US$ mi)", lambda v: br(v, 0)),
                ("nota_media", "pos_nota", "Nota média do público", lambda v: br(v)),
-               ("critica_media", "pos_critica", "Nota média da crítica", lambda v: br(v))]
+               ("critica_media", "pos_critica", "Aprovação média da crítica (%)", lambda v: br(v))]
     for i, (col, pos, nome, fmt) in enumerate(paineis):
         heatmap(g.eixos[i], t, piv(col), fmt, cmap, piv(pos) == 1)
         g.eixos[i].set_title(nome, color=t["texto"], fontsize=11, loc="left")
@@ -368,7 +368,7 @@ def p07(d, tema, saida):
     ax2.tick_params(axis="x", labelcolor=t["texto"], labelsize=8.5)
     ax2.set_xlabel("Faixa de orçamento (US$ milhões de 2010)")
     if g.cabecalho:
-        g.fig.text(0.98, 0.015, "A 1ª faixa inclui os 21 orçamentos implausíveis (< US$ 1.000) da fonte.",
+        g.fig.text(0.98, 0.015, "A 1ª faixa inclui os 25 orçamentos implausíveis (< US$ 1.000) da fonte.",
                    ha="right", va="bottom", fontsize=8.5, color=t["texto2"])
     g.fig.subplots_adjust(hspace=0.12, left=0.08, right=0.98)
     g.salvar(saida / "p07_faixa_orcamento.png", topo=0.84, base=0.12)
@@ -435,8 +435,8 @@ def p10(d, tema, saida):
 def p11(d, tema, saida):
     df = d["vw_p11_sucesso_equilibrado"].head(10)
     g = Grafico(tema, "P11 · Combinações com ROI alto e aprovação de pelo menos 70",
-                "Parcela dos filmes com ROI acima da mediana geral e notas da crítica e do público ≥ 70, "
-                "por gênero principal × janela (mínimo de 15 filmes com nota da crítica)",
+                "Parcela dos filmes com ROI acima da mediana geral e crítica (% de aprovação) e nota do público ≥ 70, "
+                "por gênero principal × janela (mínimo de 15 filmes com aprovação da crítica)",
                 "vw_p11_sucesso_equilibrado")
     rot = [f"{GENEROS.get(r.genero_principal, r.genero_principal)} · {JANELAS[r.janela_mercado]}"
            for r in df.itertuples()]
@@ -495,7 +495,7 @@ def meta_smart(d, tema, saida):
         else:
             ok_n = r.nota_media >= base.meta_nota_minima
             ok_t = r.taxa_prejuizo_pct <= base.meta_taxa_prejuizo_pct
-            sit = "cumpre a meta" if (ok_n and ok_t) else ("nota abaixo do mínimo" if not ok_n else "prejuízo acima da meta")
+            sit = "dentro dos limites" if (ok_n and ok_t) else ("nota abaixo do mínimo" if not ok_n else "prejuízo acima da meta")
         dif = "" if x == 0 else f" ({'+' if r.diferenca_nota >= 0 else '−'}{br(abs(r.diferenca_nota), 2)})"
         ax.text(x, r.taxa_prejuizo_pct + 0.8,
                 f"{br(r.taxa_prejuizo_pct)}%\nnota {br(r.nota_media, 2)}{dif}\n{sit}",

@@ -114,7 +114,7 @@ def main():
         {"fonte": "TMDB 5000 (orçamento e receita recuperados)", "filmes": int((f.origem_financeiro == "TMDB 5000").sum())},
         {"fonte": "IMDb (nota do público)", "filmes": int(consulta(
             "select count(*) n from sch_dw_filmes.stg_imdb_notas").n[0])},
-        {"fonte": "Rotten Tomatoes (nota da crítica)", "filmes": int(f.nota_critica.notna().sum())},
+        {"fonte": "Rotten Tomatoes (aprovação da crítica)", "filmes": int(f.nota_critica.notna().sum())},
     ])
     cobertura["% dos filmes do DW"] = 100 * cobertura.filmes / nf
     md += [f"## 2. Cobertura das fontes no DW ({br(nf, 0)} filmes)", "", tabela_md(cobertura), ""]
@@ -122,7 +122,7 @@ def main():
     # ---------------------------------------------------------------- 3. estatisticas descritivas
     medidas = {"Orçamento (US$ mi de 2010)": f.orcamento / 1e6, "Receita (US$ mi de 2010)": f.receita / 1e6,
                "ROI (%)": 100 * f.roi, "Nota do público - IMDb (0–100)": f.nota_publico,
-               "Nota da crítica - RT (0–100)": f.nota_critica, "ISI (0–100)": f.isi}
+               "Aprovação da crítica - RT (%)": f.nota_critica, "ISI (0–100)": f.isi}
     desc = pd.DataFrame([{"medida": k, "média": v.mean(), "desvio-padrão": v.std(), "1º quartil": v.quantile(.25),
                           "mediana": v.median(), "3º quartil": v.quantile(.75), "máximo": v.max(),
                           "n": int(v.notna().sum())} for k, v in medidas.items()])
@@ -134,7 +134,7 @@ def main():
     roi_pct = (100 * f.roi).clip(-100, 1500)
     for a, (dados, titulo, cor) in zip(ax, [
             (roi_pct, "ROI (%) — cortado em 1.500%", NEUTRO), (f.nota_publico, "Nota do público (IMDb)", DESTAQUE),
-            (f.nota_critica.dropna(), "Nota da crítica (Rotten Tomatoes)", ALERTA), (f.isi, "ISI", TINTA2)]):
+            (f.nota_critica.dropna(), "Aprovação da crítica (Tomatometer, %)", ALERTA), (f.isi, "ISI", TINTA2)]):
         a.hist(dados, bins=40, color=cor, edgecolor="white", linewidth=0.6)
         a.set_title(titulo, loc="left", color=TINTA, fontsize=10.5)
         a.grid(axis="y", color=GRADE)
@@ -187,7 +187,7 @@ def main():
 
     # ---------------------------------------------------------------- 6. correlacoes
     cols = {"orcamento": "Orçamento", "receita": "Receita", "roi": "ROI", "nota_publico": "Nota público (IMDb)",
-            "nota_publico_tmdb": "Nota público (TMDB)", "nota_critica": "Nota crítica (RT)",
+            "nota_publico_tmdb": "Nota público (TMDB)", "nota_critica": "Aprovação crítica (RT)",
             "votos_publico": "Votos público", "votos_critica": "Votos crítica", "duracao": "Duração"}
     corr = f[list(cols)].rename(columns=cols).corr(method="spearman")
     fig, ax = plt.subplots(figsize=(8.5, 7))
@@ -241,14 +241,14 @@ def main():
     rho = cp[["nota_critica", "nota_publico"]].corr(method="spearman").iloc[0, 1]
     fig, ax = plt.subplots(figsize=(7.5, 6))
     ax.scatter(cp.nota_critica, cp.nota_publico, s=8, color=NEUTRO, alpha=0.7)
-    ax.set_xlabel("Nota da crítica (Rotten Tomatoes, 0–100)")
+    ax.set_xlabel("Aprovação da crítica (Tomatometer, % de críticas positivas)")
     ax.set_ylabel("Nota do público (IMDb, 0–100)")
     ax.grid(color=GRADE)
     ax.text(2, 95, f"Spearman = {br(rho, 2)}  ·  {br(len(cp), 0)} filmes", color=TINTA, fontsize=10)
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 100)
     salvar(fig, "eda_06_critica_publico.png")
-    md += ["## 8. Crítica × público", "", f"- Correlação de Spearman entre a nota da crítica e a do público: {br(rho, 2)}",
+    md += ["## 8. Crítica × público", "", f"- Correlação de Spearman entre a aprovação da crítica e a nota do público: {br(rho, 2)}",
            f"- Diferença média (crítica − público): {br((cp.nota_critica - cp.nota_publico).mean())} pontos", ""]
 
     # ---------------------------------------------------------------- 9. amostras por categoria
