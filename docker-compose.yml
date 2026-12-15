@@ -55,7 +55,7 @@ services:
       - new4j_data:/data
       - ./grafo/import:/import
       - ./grafo:/grafo:ro
-    restart: always
+    restart: unless-stopped
 
 volumes:
   dw_filmes_pgdata:
